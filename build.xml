@@ -72,6 +72,8 @@ The JDiff Ant build file.
          destdir="${classes.dir}"
          debug="${debug}"
          excludes="jdiff/JDiffAntTask.java"
+         source="11"
+         target="11"
          includeJavaRuntime="yes">
     <classpath>
       <path refid="class.path" />
@@ -91,6 +93,8 @@ The JDiff Ant build file.
          destdir="${classes.dir}"
          debug="${debug}"
          includes="jdiff/JDiffAntTask.java"
+         source="11"
+         target="11"
          includeJavaRuntime="yes">
     <classpath>
       <path refid="class.path" />
@@ -159,13 +163,9 @@ The JDiff Ant build file.
   <javadoc 
     sourcepath="${test.dir}/old"
     packagenames="RemovedPackage,ChangedPackage,ChangedPackageDoc,ChangedPackageDoc2,ChangedPackageGenerics,NoPackage,NoPackageRemoved">
-    <doclet name="jdiff.JDiff"
+    <doclet name="jdiff.ElementDoclet"
       path="${dist.dir}/jdiff.jar:${dist.dir}/xerces.jar">
-      <param name="-apidir" value="${xml.dir}" />
-      <param name="-excludeclass" value="private" />
-      <param name="-excludemember" value="private" />
-      <param name="-apiname" value="Old Test API" />
-      <param name="-baseURI" value="http://www.w3.org" />
+      <param name="-Xjdoutput" value="${xml.dir}/old_java.xml" />
     </doclet>
     <classpath>
       <path refid="class.path" />    
@@ -179,13 +179,9 @@ The JDiff Ant build file.
   <javadoc 
     sourcepath="${test.dir}/new"
     packagenames="AddedPackage,ChangedPackage,ChangedPackageDoc,ChangedPackageDoc2,ChangedPackageGenerics,NoPackage,NoPackageAdded">
-    <doclet name="jdiff.JDiff"
+    <doclet name="jdiff.ElementDoclet"
       path="${dist.dir}/jdiff.jar:${dist.dir}/xerces.jar">
-      <param name="-apidir" value="${xml.dir}" />
-      <param name="-excludeclass" value="private" />
-      <param name="-excludemember" value="private" />
-      <param name="-apiname" value="New Test API" />
-      <param name="-baseURI" value="http://www.w3.org" />
+      <param name="-Xjdoutput" value="${xml.dir}/new_java.xml" />
     </doclet>
     <classpath>
       <path refid="class.path" />    
@@ -199,29 +195,14 @@ The JDiff Ant build file.
                      HTML report describing the differences between the two 
                      APIs.">
   <mkdir dir="${build.dir}/reports/fine_control" />
-  <javadoc 
-    private="yes"
-    sourcepath="${dist.dir}"
-    destdir="${build.dir}/reports/fine_control"
-    sourcefiles="${dist.dir}/Null.java">
-    <doclet name="jdiff.JDiff"
-      path="${dist.dir}/jdiff.jar:${dist.dir}/xerces.jar">
-      <param name="-oldapi" value="Old Test API" />
-      <param name="-newapi" value="New Test API" />
-      <param name="-oldapidir" value="${xml.dir}" />
-      <param name="-newapidir" value="${xml.dir}" />
-      <!-- Usually this would be a URL for existing Javadoc files. This 
-           could be file:/// as well for local files or a relative path. 
-           Don't forget the trailing forward slash.  -->
-      <param name="-javadocold" value="../../../javadoc/old/" />
-      <param name="-javadocnew" value="../../../javadoc/new/" />
-      <param name="-docchanges"/>
-      <param name="-stats"/>
-    </doclet>
+  <java classname="jdiff.JDiff" fork="true" failonerror="true">
     <classpath>
-      <path refid="class.path" />    
+      <pathelement location="${dist.dir}/jdiff.jar" />
+      <pathelement location="${dist.dir}/xerces.jar" />
     </classpath>
-  </javadoc>	
+    <arg value="${xml.dir}/old_java.xml" />
+    <arg value="${xml.dir}/new_java.xml" />
+  </java>
   <!-- Copy image files as necessary. black.gif is only needed because -stats 
        was used -->
   <copy file="${dist.dir}/background.gif" todir="${build.dir}/reports/fine_control" />

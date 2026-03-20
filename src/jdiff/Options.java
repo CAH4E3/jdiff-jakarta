@@ -2,8 +2,6 @@ package jdiff;
 
 import java.io.*;
 import java.util.*;
-import com.sun.javadoc.*;
-
 /** 
  * Class to handle options for JDiff.
  *
@@ -132,10 +130,7 @@ public class Options {
     * @return true if no errors were found, and all options are
     *         valid
     */
-    public static boolean validOptions(String[][] options,
-                                       DocErrorReporter reporter) {
-        final DocErrorReporter errOut = reporter;
-        
+    public static boolean validOptions(String[][] options) {
         // A nice object-oriented way of handling errors. An instance of this
         // class puts out an error message and keeps track of whether or not
         // an error was found.
@@ -143,7 +138,7 @@ public class Options {
             boolean noErrorsFound = true;
             void msg(String msg) {
                 noErrorsFound = false;
-                errOut.printError(msg);
+                System.err.println(msg);
             }
         }
         
@@ -164,15 +159,8 @@ public class Options {
             if (options[i][0].toLowerCase().equals("-apiname")) {
                 if (options[i].length < 2) {
                     err.msg("No version identifier specified after -apiname option.");
-                } else if (JDiff.compareAPIs) {
-                    err.msg("Use the -apiname option, or the -oldapi and -newapi options, but not both.");
                 } else { 
-                    String filename = options[i][1];
-                    RootDocToXML.apiIdentifier = filename;
-                    filename = filename.replace(' ', '_');
-                    RootDocToXML.outputFileName =  filename + ".xml";
-                    JDiff.writeXML = true;
-                    JDiff.compareAPIs = false;
+                    err.msg("The -apiname option is not supported on modern JDKs. Use javadoc with -doclet jdiff.ElementDoclet and -Xjdoutput.");
                 }
                 continue;
             }
@@ -187,13 +175,10 @@ public class Options {
 	    if (options[i][0].toLowerCase().equals("-oldapi")) {
                 if (options[i].length < 2) {
                     err.msg("No version identifier specified after -oldapi option.");
-                } else if (JDiff.writeXML) {
-                    err.msg("Use the -apiname or -oldapi option, but not both.");
                 } else { 
                     String filename = options[i][1];
                     filename = filename.replace(' ', '_');
                     JDiff.oldFileName =  filename + ".xml";
-                    JDiff.writeXML = false;
                     JDiff.compareAPIs = true;
                 }
                 continue;
@@ -209,13 +194,10 @@ public class Options {
             if (options[i][0].toLowerCase().equals("-newapi")) {
                 if (options[i].length < 2) {
                     err.msg("No version identifier specified after -newapi option.");
-                } else if (JDiff.writeXML) {
-                    err.msg("Use the -apiname or -newapi option, but not both.");
                 } else { 
                     String filename = options[i][1];
                     filename = filename.replace(' ', '_');
                     JDiff.newFileName =  filename + ".xml";
-                    JDiff.writeXML = false;
                     JDiff.compareAPIs = true;
                 }
                 continue;
@@ -386,10 +368,8 @@ public class Options {
                 System.exit(0);
             }
         }//for
-        if (!JDiff.writeXML && !JDiff.compareAPIs) {
-            err.msg("First use the -apiname option to generate an XML file for one API.");
-            err.msg("Then use the -apiname option again to generate another XML file for a different version of the API.");
-            err.msg("Finally use the -oldapi option and -newapi option to generate a report about how the APIs differ.");
+        if (!JDiff.compareAPIs) {
+            err.msg("Provide -oldapi and -newapi (or run java jdiff.JDiff <old_xml> <new_xml>).");
         }
         return err.noErrorsFound;
     }// validOptions()
